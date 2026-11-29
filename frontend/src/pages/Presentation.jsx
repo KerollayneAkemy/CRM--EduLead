@@ -28,7 +28,8 @@ const plans = [
     }
 ];
 
-const SALES_WHATSAPP = '5569992490485';
+// Formato internacional exigido pelo link do WhatsApp: +55 69 99999-9999.
+const SALES_WHATSAPP = '5569999999999';
 
 const SR_DEFAULTS = {
     origin: 'bottom', distance: '20px', duration: 650,
