@@ -30,7 +30,7 @@ class AdministrativeAccessServiceTest {
         course.nome = "Direito";
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> new CursoService(mock(CursoRepository.class)).create(course));
+                () -> new CursoService(mock(CursoRepository.class), mock(EmpresaService.class)).create(course));
 
         assertEquals(403, exception.getStatusCode().value());
     }
@@ -40,7 +40,8 @@ class AdministrativeAccessServiceTest {
         authenticate(2L, PerfilUsuario.ATENDENTE);
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> new UsuarioService(mock(UsuarioRepository.class), mock(PasswordEncoder.class)).all());
+                () -> new UsuarioService(mock(UsuarioRepository.class), mock(EmpresaService.class),
+                        mock(PasswordEncoder.class)).all());
 
         assertEquals(403, exception.getStatusCode().value());
     }
@@ -55,7 +56,8 @@ class AdministrativeAccessServiceTest {
         incoming.cargo = "ATENDENTE";
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> new UsuarioService(mock(UsuarioRepository.class), mock(PasswordEncoder.class)).create(incoming));
+                () -> new UsuarioService(mock(UsuarioRepository.class), mock(EmpresaService.class),
+                        mock(PasswordEncoder.class)).create(incoming));
 
         assertEquals(400, exception.getStatusCode().value());
     }

@@ -9,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class UsuarioService {
@@ -16,16 +17,18 @@ public class UsuarioService {
     private static final int MAX_PASSWORD_BYTES = 72;
 
     private final UsuarioRepository usuarios;
+    private final EmpresaService empresas;
     private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarios, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarios, EmpresaService empresas, PasswordEncoder passwordEncoder) {
         this.usuarios = usuarios;
+        this.empresas = empresas;
         this.passwordEncoder = passwordEncoder;
     }
 
     public List<Usuario> all() {
         requireGestor();
-        return usuarios.findAll();
+        return usuarios.findByEmpresaIdOrderByNomeAsc(com.edulead.security.TenantContext.empresaId());
     }
 
     public Usuario create(Usuario usuario) {
@@ -36,10 +39,11 @@ public class UsuarioService {
             throw ApiException.badRequest("Já existe usuário com este e-mail");
         }
 
-        usuario.email = usuario.email.trim().toLowerCase();
+        usuario.email = usuario.email.trim().toLowerCase(Locale.ROOT);
         usuario.nome = usuario.nome.trim();
         usuario.senha = passwordEncoder.encode(usuario.senha);
         usuario.cargo = PerfilUsuario.from(usuario.cargo).name();
+        usuario.empresa = empresas.currentEmpresa();
 
         return usuarios.save(usuario);
     }
@@ -56,7 +60,7 @@ public class UsuarioService {
         }
 
         current.nome = incoming.nome.trim();
-        current.email = incoming.email.trim().toLowerCase();
+        current.email = incoming.email.trim().toLowerCase(Locale.ROOT);
         current.ativo = incoming.ativo;
         current.cargo = PerfilUsuario.from(incoming.cargo).name();
 
@@ -74,7 +78,7 @@ public class UsuarioService {
             throw ApiException.badRequest("E-mail é obrigatório");
         }
 
-        String email = incoming.email.trim().toLowerCase();
+        String email = incoming.email.trim().toLowerCase(Locale.ROOT);
 
         if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
             throw ApiException.badRequest("E-mail inválido");
@@ -100,7 +104,8 @@ public class UsuarioService {
     }
 
     public Usuario find(Long id) {
-        return usuarios.findById(id).orElseThrow(() -> ApiException.notFound("Usuário"));
+        return usuarios.findByIdAndEmpresaId(id, com.edulead.security.TenantContext.empresaId())
+                .orElseThrow(() -> ApiException.notFound("Usuário"));
     }
 
     private void validate(Usuario u, boolean passwordRequired) {

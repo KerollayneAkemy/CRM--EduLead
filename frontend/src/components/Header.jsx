@@ -23,7 +23,9 @@ export default function Header({ logout, onToggleMenu, onProfile, onHome, onAssi
                 <img src={logoImg} alt="EduLead" className="header-logo-img" />
                 <b>EduLead</b>
             </div>
-            <span className="header-subtitle">CRM para captação de alunos</span>
+            <span className="header-subtitle">
+                {user?.empresa?.nome ? `${user.empresa.nome} · CRM de captação` : 'CRM para captação de alunos'}
+            </span>
             <div className="header-tools">
                 <button className="assistant-action" onClick={onAssistant} title="Abrir assistente interno">
                     <span aria-hidden="true">✦</span>

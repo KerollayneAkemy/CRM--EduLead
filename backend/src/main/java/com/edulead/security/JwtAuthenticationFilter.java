@@ -9,6 +9,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -48,10 +49,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Claims claims = jwtService.validateToken(header.substring(7));
             Long userId = Long.valueOf(claims.getSubject());
             Usuario usuario = usuarios.findById(userId)
-                    .filter(item -> item.ativo)
+                    .filter(item -> item.ativo && item.empresa != null && item.empresa.ativo)
                     .orElseThrow();
             // O perfil vem do banco para refletir imediatamente alterações de cargo ou status.
-            user = new AuthenticatedUser(userId, PerfilUsuario.from(usuario.cargo));
+            user = new AuthenticatedUser(userId, PerfilUsuario.from(usuario.cargo), usuario.empresa.id,
+                    usuario.administradorPlataforma);
         } catch (Exception exception) {
             SecurityContextHolder.clearContext();
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
@@ -60,8 +62,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                user, null, List.of(new SimpleGrantedAuthority("ROLE_" + user.perfil().name())));
+        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + user.perfil().name()));
+        if (user.isPlatformAdmin()) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN_PLATAFORMA"));
+        }
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authentication);
         chain.doFilter(request, response);

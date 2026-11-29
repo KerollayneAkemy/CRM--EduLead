@@ -1,9 +1,11 @@
 package com.edulead.controller;
 
 import com.edulead.model.Curso;
+import com.edulead.model.Empresa;
 import com.edulead.model.Interessado;
 import com.edulead.model.Usuario;
 import com.edulead.repository.CursoRepository;
+import com.edulead.repository.EmpresaRepository;
 import com.edulead.repository.InteressadoRepository;
 import com.edulead.repository.UsuarioRepository;
 import java.time.LocalDate;
@@ -22,7 +24,7 @@ public class SeedData {
 
     @Bean
     CommandLineRunner seed(CursoRepository cursos, UsuarioRepository usuarios, InteressadoRepository interessados,
-            PasswordEncoder passwordEncoder) {
+            EmpresaRepository empresas, PasswordEncoder passwordEncoder) {
 
         return args -> {
             // Não sobrescreve dados existentes; a demonstração é criada apenas no primeiro uso.
@@ -30,12 +32,18 @@ public class SeedData {
                 return;
             }
 
+            Empresa empresa = new Empresa();
+            empresa.nome = "EduLead Demonstração";
+            empresa = empresas.save(empresa);
+
             Curso administracao = new Curso();
             administracao.nome = "Administração";
             administracao.descricao = "Formação em gestão e negócios";
+            administracao.empresa = empresa;
             Curso informatica = new Curso();
             informatica.nome = "Informática";
             informatica.descricao = "Tecnologia e desenvolvimento";
+            informatica.empresa = empresa;
             cursos.saveAll(List.of(administracao, informatica));
 
             Usuario ana = new Usuario();
@@ -43,6 +51,7 @@ public class SeedData {
             ana.email = "ana@edulead.com";
             ana.senha = passwordEncoder.encode("123456");
             ana.cargo = "GESTOR";
+            ana.empresa = empresa;
             usuarios.save(ana);
 
             Interessado marina = new Interessado();
@@ -51,6 +60,7 @@ public class SeedData {
             marina.email = "marina@email.com";
             marina.origem = "Instagram";
             marina.etapa = "PRIMEIRO_CONTATO";
+            marina.empresa = empresa;
             marina.curso = administracao;
             marina.responsavel = ana;
             marina.proximoContato = LocalDate.now().plusDays(1);

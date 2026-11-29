@@ -1,5 +1,6 @@
 package com.edulead.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,6 +21,10 @@ public class Tarefa {
     public String status = "PENDENTE";
     public String prioridade = "NORMAL";
     public LocalDate prazo;
+
+    @ManyToOne(optional = false)
+    @JsonIgnore
+    public Empresa empresa;
 
     @ManyToOne
     public Interessado interessado;

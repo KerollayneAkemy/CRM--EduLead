@@ -1,10 +1,10 @@
 
-export default function Sidebar({ page, nav, isManager, isOpen, onClose }) {
+export default function Sidebar({ page, nav, isManager, isPlatformAdmin, isOpen, onClose }) {
     const operationItems = ['Dashboard', 'Funil', 'Interessados', 'Novo interessado', 'Tarefas'];
     const managementItems = ['Cursos', 'Cursos arquivados', 'Usuários'];
     const icons = {
         Dashboard: '▦', Funil: '⌁', Interessados: '◉', 'Novo interessado': '+',
-        Tarefas: '✓', Cursos: '▤', 'Cursos arquivados': '□', Usuários: '◌'
+        Tarefas: '✓', Cursos: '▤', 'Cursos arquivados': '□', Usuários: '◌', Empresas: '▦'
     };
 
     const handleNav = pageName => {
@@ -27,6 +27,10 @@ export default function Sidebar({ page, nav, isManager, isOpen, onClose }) {
                 {isManager && <>
                     <p className="sidebar-section-label">GESTÃO</p>
                     {managementItems.map(renderItem)}
+                </>}
+                {isPlatformAdmin && <>
+                    <p className="sidebar-section-label">PLATAFORMA</p>
+                    {renderItem('Empresas')}
                 </>}
             </aside>
         </>

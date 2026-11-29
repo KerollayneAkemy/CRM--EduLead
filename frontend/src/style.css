@@ -2442,6 +2442,82 @@ em {
   .assistant-hero { align-items: flex-start; padding: 23px 20px; }.assistant-workspace { padding: 22px 18px; }.assistant-form { flex-direction: column; align-items: stretch; }.assistant-form button { width: 100%; }.assistant-answer { padding: 20px; }
 }
 
+/* Administração multiempresa */
+.company-management-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 350px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.company-form,
+.company-list-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(27, 53, 85, .06);
+}
+
+.company-form {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border-top: 3px solid #3e70e9;
+}
+
+.company-form-heading { display: flex; gap: 12px; align-items: flex-start; }
+.company-form-heading > span {
+  display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px;
+  border-radius: 11px; background: #edf3ff; color: #3569e8; font-weight: 800;
+}
+.company-form-heading h2 { margin: 0; font-size: 19px; }
+.company-form-heading p { margin: 3px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.company-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 13px; color: var(--ink); }
+.company-form input, .company-form select, .company-card-actions select {
+  min-height: 42px; border: 1px solid #d7e1f0; border-radius: 10px; background: #fff; color: var(--ink); padding: 0 12px;
+}
+.company-form input:focus, .company-form select:focus, .company-card-actions select:focus { outline: 3px solid rgba(59, 112, 233, .15); border-color: #6a94f1; }
+.company-form-divider { display: flex; align-items: center; gap: 10px; color: #567098; font-size: 11px; font-weight: 800; letter-spacing: .8px; }
+.company-form-divider::before, .company-form-divider::after { content: ''; height: 1px; background: #e4ebf5; flex: 1; }
+.company-form button { margin-top: 6px; width: 100%; }
+
+.company-list-panel { padding: 24px; }
+.company-cards { display: grid; gap: 13px; margin-top: 18px; }
+.company-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  min-height: 94px; padding: 16px; border: 1px solid #dce6f4; border-radius: 13px;
+  background: linear-gradient(145deg, #fff, #fbfdff); transition: var(--transition);
+}
+.company-card:hover { border-color: #b9cdf9; box-shadow: 0 10px 22px rgba(33, 72, 128, .07); }
+.company-card.is-inactive { opacity: .72; background: #fbfcfe; }
+.company-mark { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 13px; background: linear-gradient(135deg, #d9e7ff, #edf4ff); color: #3266dc; font-size: 18px; font-weight: 800; }
+.company-card-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.company-card-title h3 { overflow: hidden; margin: 0; color: var(--ink); font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.company-card-content p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.status-on, .status-off { border-radius: 999px; padding: 4px 8px; font-size: 11px; font-weight: 800; }
+.status-on { background: #e7f8ef; color: #11844e; }
+.status-off { background: #fff0f1; color: #d84f59; }
+.company-card-actions { display: flex; align-items: center; gap: 8px; }
+.company-card-actions select { min-height: 36px; font-size: 12px; }
+.company-card-actions button { min-height: 36px; border-radius: 9px; padding: 0 11px; font-size: 12px; font-weight: 800; }
+.company-activate { background: #e7f8ef !important; color: #11844e !important; }
+.company-deactivate { background: #fff0f1 !important; color: #d84f59 !important; }
+
+@media (max-width: 900px) {
+  .company-management-grid { grid-template-columns: 1fr; }
+  .company-form { position: static; }
+}
+
+@media (max-width: 600px) {
+  .company-list-panel, .company-form { padding: 18px; }
+  .company-card { grid-template-columns: auto minmax(0, 1fr); }
+  .company-card-actions { grid-column: 1 / -1; padding-top: 10px; border-top: 1px solid #e5edf7; }
+  .company-card-actions select, .company-card-actions button { flex: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .presentation-page,
   .presentation-page * {

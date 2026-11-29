@@ -29,7 +29,9 @@ mvn spring-boot:run
 Para produção, configure `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` e
 `CORS_ALLOWED_ORIGIN` no provedor de hospedagem. `JWT_SECRET` precisa ter pelo
 menos 32 caracteres; a aplicação falha ao iniciar se ele estiver ausente ou curto.
-Não versionar essas variáveis.
+`PLATFORM_ADMIN_EMAIL` identifica a conta existente da dona da plataforma e não é um
+segredo, mas deve ser configurado somente no ambiente de hospedagem. Não versionar as
+demais variáveis sensíveis.
 
 ## Credenciais que estiveram no Git
 
@@ -58,7 +60,8 @@ JWT. O contrato de login permanece `POST /api/auth/login`, retornando `usuario` 
 `token`. `GESTORA` e `ADMIN` legados são normalizados para a autoridade `GESTOR` no
 token, preservando a compatibilidade com dados antigos.
 
-- **GESTOR**: todos os registros, dashboard geral, usuários, cursos e atribuições.
+- **GESTOR**: todos os registros, dashboard geral, usuários, cursos e atribuições da
+  própria empresa.
 - **ATENDENTE**: somente interessados sob sua responsabilidade, interações desses
   interessados, tarefas próprias e dashboard derivado desses registros. Pode consultar
   cursos, mas não gerenciar usuários nem transferir responsáveis.
@@ -73,6 +76,30 @@ token, preservando a compatibilidade com dados antigos.
 - Novas senhas e trocas de senha precisam ter pelo menos 8 caracteres e, para evitar o
   truncamento silencioso do BCrypt, no máximo 72 bytes UTF-8. Senhas legadas existentes
   continuam funcionando e são convertidas para BCrypt apenas após login válido.
+
+## Multiempresa
+
+O EduLead usa uma organização por conta. Cada usuário tem um `empresa_id` obrigatório e
+os repositórios de cursos, interessados, tarefas, interações, histórico e anexos sempre
+filtram pelo identificador da empresa carregado do usuário autenticado. O cliente não
+envia nem escolhe esse valor. Os objetos no R2 novos também usam o prefixo
+`empresas/<empresa_id>/...`.
+
+O e-mail continua único globalmente por `uk_usuario_email`; portanto, uma mesma conta não
+pode ser cadastrada em duas empresas. Dentro de uma empresa, os cargos permanecem apenas
+`GESTOR` e `ATENDENTE`.
+
+A dona da plataforma é marcada fora das requisições com:
+
+```text
+PLATFORM_ADMIN_EMAIL=conta-existente-da-proprietaria@exemplo.com
+```
+
+No primeiro início após essa variável ser configurada, o backend marca essa conta como
+administradora da plataforma. Faça logout/login para o menu **Empresas** aparecer. Somente
+essa conta pode usar `GET`, `POST` e `PUT /api/empresas`. O cadastro de empresa cria em
+uma transação a empresa e o seu primeiro usuário `GESTOR`; desativar uma empresa bloqueia
+novas autenticações dos usuários dela.
 
 ## Cabeçalhos e navegador
 
@@ -146,6 +173,13 @@ Após conferir esse resultado contra as entidades Java e fazer backup:
   `usuario.email` obrigatórios e cria `uk_usuario_email`. A versão é **2** porque a
   versão **1** será somente o baseline manual do schema já existente; não existe e não
   deve existir uma `V1` que recrie tabelas.
+- `V3__create_anexo.sql` e `V4__create_historico_etapa.sql`: criam os metadados de
+  anexos e o histórico de etapas.
+- `V5__add_empresas_and_tenant_isolation.sql`: cria `empresa`, vincula os dados já
+  existentes a **Operação existente**, adiciona FKs e índices por `empresa_id` e mantém
+  a unicidade global de `usuario.email`. Ela faz inserção e atualização controladas para
+  preservar os registros existentes; não deve ser executada diretamente no banco real
+  sem a validação em cópia descrita abaixo.
 
 O script de pré-validação precisa retornar **zero linhas** nas três primeiras consultas
 de dados antes da migration. Caso retorne qualquer linha, pare o procedimento: a equipe
@@ -185,9 +219,9 @@ flyway "-url=$env:DB_URL" "-user=$env:DB_USER" "-password=$env:DB_PASSWORD" "-lo
 ```
 
 6. Habilite o Flyway somente para a cópia (`$env:FLYWAY_ENABLED = "true"`) e inicie o
-   backend com o perfil `prod`. A integração Spring Boot aplicará a `V2`; depois, use
-   novamente `flyway info` e execute as consultas de metadados do pré-check para
-   confirmar `NOT NULL` e o índice único.
+   backend com o perfil `prod`. A integração Spring Boot aplicará apenas as migrations
+   pendentes após o baseline; depois, use novamente `flyway info` e execute as consultas
+   de metadados do pré-check para confirmar `NOT NULL` e o índice único.
 
 ```powershell
 $env:SPRING_PROFILES_ACTIVE = "prod"
@@ -204,6 +238,38 @@ mvn spring-boot:run
 `FLYWAY_ENABLED=false` continua sendo o padrão em `dev` e `prod`. A ativação no banco
 real só pode ocorrer após esse roteiro ser concluído e revisado pela equipe.
 
+### Validação específica da V5 (multiempresa)
+
+Antes de liberar esta versão para produção, restaure um backup recente em uma cópia
+isolada e execute `flyway info`. Se ela já possuir histórico com `V2`, `V3` e `V4` como
+`Success`, execute `flyway validate` e `flyway migrate` **somente na cópia** para aplicar
+a V5. Se a cópia não tiver `flyway_schema_history`, não escolha um baseline por suposição:
+o baseline deve representar exatamente a versão do schema já presente. Um schema que já
+contenha as estruturas equivalentes às V2, V3 e V4 só pode receber baseline `4` depois da
+comparação completa de tabelas, índices e constraints.
+
+Após a V5 na cópia, valide:
+
+```sql
+SELECT id, nome, plano, ativo FROM empresa;
+SELECT 'usuario' AS tabela, COUNT(*) AS sem_empresa FROM usuario WHERE empresa_id IS NULL
+UNION ALL SELECT 'curso', COUNT(*) FROM curso WHERE empresa_id IS NULL
+UNION ALL SELECT 'interessado', COUNT(*) FROM interessado WHERE empresa_id IS NULL
+UNION ALL SELECT 'tarefa', COUNT(*) FROM tarefa WHERE empresa_id IS NULL
+UNION ALL SELECT 'interacao', COUNT(*) FROM interacao WHERE empresa_id IS NULL
+UNION ALL SELECT 'anexo', COUNT(*) FROM anexo WHERE empresa_id IS NULL
+UNION ALL SELECT 'historico_etapa', COUNT(*) FROM historico_etapa WHERE empresa_id IS NULL;
+SHOW CREATE TABLE empresa;
+SHOW INDEX FROM usuario;
+```
+
+Todos os totais `sem_empresa` devem ser zero. Teste ainda uma empresa nova, o gestor dela
+e um atendente dela: eles não podem consultar IDs pertencentes à organização inicial.
+Como produção usa `spring.jpa.hibernate.ddl-auto=validate`, a V5 deve estar aplicada no
+banco **antes** do deploy do backend que contém as entidades multiempresa. Mantenha
+`FLYWAY_ENABLED=false` no Coolify até o procedimento ser aprovado; não habilite a flag
+automaticamente junto com o deploy do código.
+
 ## Seed de desenvolvimento
 
 `SeedData` existe somente com perfil `dev` e `SEED_ENABLED=true`. Ele só cria dados
@@ -212,32 +278,15 @@ ele nunca é carregado. Para demonstração local recém-criada, o usuário é
 `ana@edulead.com` com senha `123456`; é uma conta didática, não deve ser usada em
 produção nem em banco acessível pela internet.
 
-## Onboarding proposto (não implementado)
+## Apresentação pública e onboarding
 
-Quando o fluxo do frontend estiver definido, a proposta é criar um registro por
-usuário, por exemplo `onboarding_progresso`, com `usuario_id` único, `concluido`,
-`etapa_atual`, `concluido_em`, `criado_em` e `atualizado_em`.
+A apresentação pública é entregue pelo frontend antes do login e pode ser reaberta pela
+tela de autenticação. Ela explica o EduLead, o fluxo de captação e os planos comerciais;
+nenhum dado de cliente é exibido nela. O estado de visualização é apenas local no
+navegador: não existe tabela, endpoint nem acompanhamento individual de progresso de
+onboarding no backend.
 
-Contrato sugerido, sempre usando o usuário do JWT:
-
-```text
-GET   /api/onboarding/me
-PATCH /api/onboarding/me
-```
-
-```json
-{
-  "concluido": false,
-  "etapaAtual": "FUNIL",
-  "concluidoEm": null
-}
-```
-
-O `PATCH` deve aceitar somente transições permitidas pelo tutorial. O endpoint de
-leitura permite rever o tutorial sem alterar o progresso. Nenhuma tabela ou endpoint
-foi criado nesta etapa para não fixar o contrato antes da definição do frontend.
-
-## Próximas extensões: anexos e IA
+## Anexos e assistente de IA
 
 ### Arquivos privados com Cloudflare R2
 

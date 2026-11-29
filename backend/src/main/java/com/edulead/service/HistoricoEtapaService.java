@@ -19,6 +19,7 @@ public class HistoricoEtapaService {
     public void register(Interessado interessado, String etapaAnterior) {
         HistoricoEtapa historico = new HistoricoEtapa();
         historico.interessado = interessado;
+        historico.empresa = interessado.empresa;
         historico.etapaAnterior = etapaAnterior;
         historico.etapaNova = interessado.etapa;
         historicos.save(historico);
@@ -26,6 +27,7 @@ public class HistoricoEtapaService {
 
     public List<HistoricoEtapa> allForInteressado(Long interessadoId) {
         interessados.find(interessadoId);
-        return historicos.findByInteressadoIdOrderByCriadoEmDesc(interessadoId);
+        return historicos.findByEmpresaIdAndInteressadoIdOrderByCriadoEmDesc(
+                com.edulead.security.TenantContext.empresaId(), interessadoId);
     }
 }

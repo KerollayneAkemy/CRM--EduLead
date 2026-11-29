@@ -1,5 +1,6 @@
 package com.edulead.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -25,6 +26,11 @@ public class Interessado {
     public String observacoes;
     public LocalDate ultimoContato;
     public LocalDate proximoContato;
+
+    @ManyToOne(optional = false)
+    @JsonIgnore
+    public Empresa empresa;
+
     // Muitos interessados podem demonstrar interesse pelo mesmo curso.
     @ManyToOne
     public Curso curso;

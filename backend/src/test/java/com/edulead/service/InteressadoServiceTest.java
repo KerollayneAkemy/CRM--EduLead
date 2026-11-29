@@ -1,6 +1,7 @@
 package com.edulead.service;
 
 import com.edulead.model.Interessado;
+import com.edulead.model.Empresa;
 import com.edulead.model.PerfilUsuario;
 import com.edulead.model.Usuario;
 import com.edulead.repository.InteressadoRepository;
@@ -23,7 +24,7 @@ import static org.mockito.Mockito.when;
 class InteressadoServiceTest {
     private final InteressadoService service = new InteressadoService(
             mock(InteressadoRepository.class), mock(CursoService.class), mock(UsuarioService.class),
-            mock(InteracaoRepository.class), mock(TarefaRepository.class));
+            mock(InteracaoRepository.class), mock(TarefaRepository.class), mock(EmpresaService.class));
 
     @AfterEach
     void clearSecurityContext() {
@@ -49,13 +50,14 @@ class InteressadoServiceTest {
     void attendeeSeesOnlyOwnLeads() {
         InteressadoRepository repository = mock(InteressadoRepository.class);
         InteressadoService isolatedService = new InteressadoService(repository, mock(CursoService.class),
-                mock(UsuarioService.class), mock(InteracaoRepository.class), mock(TarefaRepository.class));
+                mock(UsuarioService.class), mock(InteracaoRepository.class), mock(TarefaRepository.class),
+                mock(EmpresaService.class));
         authenticate(7L, PerfilUsuario.ATENDENTE);
-        when(repository.findByResponsavelId(7L)).thenReturn(List.of());
+        when(repository.findByEmpresaIdAndResponsavelId(1L, 7L)).thenReturn(List.of());
 
         isolatedService.all();
 
-        verify(repository).findByResponsavelId(7L);
+        verify(repository).findByEmpresaIdAndResponsavelId(1L, 7L);
     }
 
     @Test
@@ -64,9 +66,10 @@ class InteressadoServiceTest {
         Interessado lead = new Interessado();
         lead.id = 10L;
         lead.responsavel = user(9L);
-        when(repository.findById(10L)).thenReturn(java.util.Optional.of(lead));
+        when(repository.findByIdAndEmpresaId(10L, 1L)).thenReturn(java.util.Optional.of(lead));
         InteressadoService isolatedService = new InteressadoService(repository, mock(CursoService.class),
-                mock(UsuarioService.class), mock(InteracaoRepository.class), mock(TarefaRepository.class));
+                mock(UsuarioService.class), mock(InteracaoRepository.class), mock(TarefaRepository.class),
+                mock(EmpresaService.class));
         authenticate(7L, PerfilUsuario.ATENDENTE);
 
         assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> isolatedService.find(10L));
@@ -79,8 +82,9 @@ class InteressadoServiceTest {
         Usuario authenticated = user(7L);
         when(usuarios.find(7L)).thenReturn(authenticated);
         when(repository.save(any(Interessado.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        EmpresaService empresas = companyService();
         InteressadoService isolatedService = new InteressadoService(repository, mock(CursoService.class), usuarios,
-                mock(InteracaoRepository.class), mock(TarefaRepository.class));
+                mock(InteracaoRepository.class), mock(TarefaRepository.class), empresas);
         Interessado lead = new Interessado();
         lead.nome = "Carla";
         lead.telefone = "99999-9999";
@@ -88,6 +92,7 @@ class InteressadoServiceTest {
         authenticate(7L, PerfilUsuario.ATENDENTE);
 
         assertEquals(7L, isolatedService.create(lead).responsavel.id);
+        assertEquals(1L, lead.empresa.id);
     }
 
     @Test
@@ -97,11 +102,11 @@ class InteressadoServiceTest {
         Interessado current = new Interessado();
         current.id = 10L;
         current.responsavel = user(7L);
-        when(repository.findById(10L)).thenReturn(java.util.Optional.of(current));
+        when(repository.findByIdAndEmpresaId(10L, 1L)).thenReturn(java.util.Optional.of(current));
         when(usuarios.find(7L)).thenReturn(current.responsavel);
         when(repository.save(any(Interessado.class))).thenAnswer(invocation -> invocation.getArgument(0));
         InteressadoService isolatedService = new InteressadoService(repository, mock(CursoService.class), usuarios,
-                mock(InteracaoRepository.class), mock(TarefaRepository.class));
+                mock(InteracaoRepository.class), mock(TarefaRepository.class), mock(EmpresaService.class));
         Interessado incoming = new Interessado();
         incoming.nome = "Carla";
         incoming.telefone = "99999-9999";
@@ -116,10 +121,11 @@ class InteressadoServiceTest {
         InteressadoRepository repository = mock(InteressadoRepository.class);
         Interessado lead = new Interessado();
         lead.id = 10L;
-        when(repository.findById(10L)).thenReturn(java.util.Optional.of(lead));
+        when(repository.findByIdAndEmpresaId(10L, 1L)).thenReturn(java.util.Optional.of(lead));
         when(repository.save(any(Interessado.class))).thenAnswer(invocation -> invocation.getArgument(0));
         InteressadoService isolatedService = new InteressadoService(repository, mock(CursoService.class),
-                mock(UsuarioService.class), mock(InteracaoRepository.class), mock(TarefaRepository.class));
+                mock(UsuarioService.class), mock(InteracaoRepository.class), mock(TarefaRepository.class),
+                mock(EmpresaService.class));
         authenticate(1L, PerfilUsuario.GESTOR);
 
         Interessado updated = isolatedService.changeStage(10L, "PRIMEIRO_CONTATO");
@@ -134,10 +140,10 @@ class InteressadoServiceTest {
         InteracaoRepository interacoes = mock(InteracaoRepository.class);
         Interessado lead = new Interessado();
         lead.id = 10L;
-        when(repository.findById(10L)).thenReturn(java.util.Optional.of(lead));
-        when(interacoes.existsByInteressadoId(10L)).thenReturn(true);
+        when(repository.findByIdAndEmpresaId(10L, 1L)).thenReturn(java.util.Optional.of(lead));
+        when(interacoes.existsByEmpresaIdAndInteressadoId(1L, 10L)).thenReturn(true);
         InteressadoService isolatedService = new InteressadoService(repository, mock(CursoService.class),
-                mock(UsuarioService.class), interacoes, mock(TarefaRepository.class));
+                mock(UsuarioService.class), interacoes, mock(TarefaRepository.class), mock(EmpresaService.class));
         authenticate(1L, PerfilUsuario.GESTOR);
 
         assertThrows(org.springframework.web.server.ResponseStatusException.class,
@@ -149,9 +155,10 @@ class InteressadoServiceTest {
         InteressadoRepository repository = mock(InteressadoRepository.class);
         Interessado lead = new Interessado();
         lead.id = 10L;
-        when(repository.findById(10L)).thenReturn(java.util.Optional.of(lead));
+        when(repository.findByIdAndEmpresaId(10L, 1L)).thenReturn(java.util.Optional.of(lead));
         InteressadoService isolatedService = new InteressadoService(repository, mock(CursoService.class),
-                mock(UsuarioService.class), mock(InteracaoRepository.class), mock(TarefaRepository.class));
+                mock(UsuarioService.class), mock(InteracaoRepository.class), mock(TarefaRepository.class),
+                mock(EmpresaService.class));
         authenticate(1L, PerfilUsuario.GESTOR);
 
         isolatedService.delete(10L);
@@ -168,5 +175,13 @@ class InteressadoServiceTest {
         Usuario user = new Usuario();
         user.id = id;
         return user;
+    }
+
+    private EmpresaService companyService() {
+        Empresa company = new Empresa();
+        company.id = 1L;
+        EmpresaService service = mock(EmpresaService.class);
+        when(service.currentEmpresa()).thenReturn(company);
+        return service;
     }
 }

@@ -1,6 +1,7 @@
 package com.edulead.service;
 
 import com.edulead.model.Curso;
+import com.edulead.model.Empresa;
 import com.edulead.model.PerfilUsuario;
 import com.edulead.repository.CursoRepository;
 import com.edulead.security.AuthenticatedUser;
@@ -33,13 +34,14 @@ class CursoServiceTest {
         existing.id = 1L;
         existing.nome = "Administração";
         existing.ativo = true;
-        when(repository.findById(1L)).thenReturn(java.util.Optional.of(existing));
-        CursoService service = new CursoService(repository);
+        when(repository.findByIdAndEmpresaId(1L, 1L)).thenReturn(java.util.Optional.of(existing));
+        CursoService service = new CursoService(repository, companyService());
         authenticateManager();
 
         Curso created = new Curso();
         created.nome = "Direito";
         assertEquals("Direito", service.create(created).nome);
+        assertEquals(1L, created.empresa.id);
 
         Curso update = new Curso();
         update.nome = "Direito Digital";
@@ -57,9 +59,9 @@ class CursoServiceTest {
         CursoRepository repository = mock(CursoRepository.class);
         Curso course = new Curso();
         course.id = 1L;
-        when(repository.findById(1L)).thenReturn(java.util.Optional.of(course));
+        when(repository.findByIdAndEmpresaId(1L, 1L)).thenReturn(java.util.Optional.of(course));
         doThrow(new DataIntegrityViolationException("foreign key")).when(repository).flush();
-        CursoService service = new CursoService(repository);
+        CursoService service = new CursoService(repository, companyService());
         authenticateManager();
 
         assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> service.delete(1L));
@@ -70,8 +72,8 @@ class CursoServiceTest {
         CursoRepository repository = mock(CursoRepository.class);
         Curso course = new Curso();
         course.id = 1L;
-        when(repository.findById(1L)).thenReturn(java.util.Optional.of(course));
-        CursoService service = new CursoService(repository);
+        when(repository.findByIdAndEmpresaId(1L, 1L)).thenReturn(java.util.Optional.of(course));
+        CursoService service = new CursoService(repository, companyService());
         authenticateManager();
 
         service.delete(1L);
@@ -84,5 +86,13 @@ class CursoServiceTest {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(
                         new AuthenticatedUser(1L, PerfilUsuario.GESTOR), null));
+    }
+
+    private EmpresaService companyService() {
+        Empresa company = new Empresa();
+        company.id = 1L;
+        EmpresaService service = mock(EmpresaService.class);
+        when(service.currentEmpresa()).thenReturn(company);
+        return service;
     }
 }

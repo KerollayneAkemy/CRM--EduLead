@@ -59,6 +59,12 @@ Não ative `FLYWAY_ENABLED` neste primeiro deploy. A base restaurada já deve se
 validada do ambiente atual. O baseline/migrations só devem ser feitos posteriormente,
 em uma cópia de teste, seguindo `docs/OPERACAO_BACKEND.md`.
 
+> **Multiempresa (V5):** se este código inclui a migration `V5__add_empresas_and_tenant_isolation.sql`,
+> não faça o deploy do backend antes de validar a V5 em uma cópia restaurada e aplicá-la
+> de forma controlada no banco de produção, com backup confirmado. Como `ddl-auto=validate`,
+> o backend multiempresa não inicia enquanto as colunas `empresa_id` e a tabela `empresa`
+> não existirem. Não habilite o Flyway automaticamente no Coolify para contornar isso.
+
 ## 2. Criar o recurso no Coolify
 
 1. Faça push destes arquivos ao GitHub, sem arquivos `.env` ou dumps SQL.
@@ -93,10 +99,17 @@ MYSQL_PASSWORD
 MYSQL_ROOT_PASSWORD
 JWT_SECRET
 CORS_ALLOWED_ORIGIN=https://edulead.duckdns.org
+PLATFORM_ADMIN_EMAIL=conta-existente-da-proprietaria@exemplo.com
 ```
 
 Para habilitar anexos e assistente, inclua também as variáveis R2 e Gemini. Mantenha
 as chaves exclusivamente no Coolify. O frontend não recebe nenhuma dessas chaves.
+
+`PLATFORM_ADMIN_EMAIL` não cria uma conta: ele marca uma conta já existente como dona da
+plataforma e libera a área **Empresas**. Depois de configurá-lo, faça logout/login nessa
+conta. Somente esse e-mail mantém a permissão; se estiver vazio ou não corresponder a uma
+conta existente, a área Empresas fica desabilitada. Cada usuário comum continua vinculado
+a uma única empresa.
 
 ## Segurança operacional
 

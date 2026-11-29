@@ -1,6 +1,7 @@
 package com.edulead.controller;
 
 import com.edulead.exception.ApiException;
+import com.edulead.model.Empresa;
 import com.edulead.model.PerfilUsuario;
 import com.edulead.model.Usuario;
 import com.edulead.repository.UsuarioRepository;
@@ -10,6 +11,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -38,7 +41,7 @@ public class AuthController {
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody(required = false) Map<String, String> body,
             HttpServletRequest request) {
-        String email = value(body, "email").trim().toLowerCase();
+        String email = value(body, "email").trim().toLowerCase(Locale.ROOT);
         String senha = value(body, "senha");
         String attemptKey = attemptKey(email, request);
         loginAttempts.checkAllowed(attemptKey);
@@ -49,7 +52,8 @@ public class AuthController {
         }
 
         Usuario usuario = usuarios.findByEmail(email).orElse(null);
-        if (usuario == null || !matches(senha, usuario.senha) || !usuario.ativo) {
+        if (usuario == null || !matches(senha, usuario.senha) || !usuario.ativo
+                || usuario.empresa == null || !usuario.empresa.ativo) {
             throw invalidCredentials(attemptKey);
         }
 
@@ -96,6 +100,20 @@ public class AuthController {
     }
 
     static Map<String, Object> user(Usuario usuario) {
-        return Map.of("id", usuario.id, "nome", usuario.nome, "email", usuario.email, "cargo", usuario.cargo);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("id", usuario.id);
+        result.put("nome", usuario.nome);
+        result.put("email", usuario.email);
+        result.put("cargo", usuario.cargo);
+        result.put("administradorPlataforma", usuario.administradorPlataforma);
+        Empresa empresa = usuario.empresa;
+        if (empresa != null) {
+            Map<String, Object> empresaInfo = new LinkedHashMap<>();
+            empresaInfo.put("id", empresa.id);
+            empresaInfo.put("nome", empresa.nome);
+            empresaInfo.put("plano", empresa.plano);
+            result.put("empresa", empresaInfo);
+        }
+        return result;
     }
 }

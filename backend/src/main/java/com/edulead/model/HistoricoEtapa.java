@@ -1,5 +1,6 @@
 package com.edulead.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -26,6 +27,10 @@ public class HistoricoEtapa {
 
     @Column(nullable = false)
     public LocalDateTime criadoEm;
+
+    @ManyToOne(optional = false)
+    @JsonIgnore
+    public Empresa empresa;
 
     @PrePersist
     void defineDataDeCriacao() {

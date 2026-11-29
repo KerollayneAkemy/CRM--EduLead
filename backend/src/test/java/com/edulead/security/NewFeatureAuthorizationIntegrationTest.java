@@ -3,6 +3,7 @@ package com.edulead.security;
 import com.edulead.controller.AnexoController;
 import com.edulead.controller.AssistenteController;
 import com.edulead.model.Usuario;
+import com.edulead.model.Empresa;
 import com.edulead.repository.UsuarioRepository;
 import com.edulead.service.AnexoService;
 import com.edulead.service.AssistenteService;
@@ -53,6 +54,10 @@ class NewFeatureAuthorizationIntegrationTest {
         user.id = 2L;
         user.cargo = "ATENDENTE";
         user.ativo = true;
+        Empresa empresa = new Empresa();
+        empresa.id = 1L;
+        empresa.ativo = true;
+        user.empresa = empresa;
         when(usuarios.findById(eq(2L))).thenReturn(Optional.of(user));
         when(anexos.allForInteressado(1L)).thenReturn(List.of());
         when(assistente.available()).thenReturn(false);

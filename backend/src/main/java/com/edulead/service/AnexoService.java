@@ -45,14 +45,16 @@ public class AnexoService {
         if (!properties.isEnabled()) {
             return List.of();
         }
-        return anexos.findByInteressadoIdOrderByCriadoEmDesc(interessadoId);
+        return anexos.findByEmpresaIdAndInteressadoIdOrderByCriadoEmDesc(
+                com.edulead.security.TenantContext.empresaId(), interessadoId);
     }
 
     public Anexo upload(Long interessadoId, MultipartFile file) {
         Interessado interessado = interessados.find(interessadoId);
         validate(file);
         String originalName = file.getOriginalFilename().trim();
-        String key = "interessados/" + interessadoId + "/" + UUID.randomUUID() + "." + extension(originalName);
+        String key = "empresas/" + interessado.empresa.id + "/interessados/" + interessadoId + "/"
+                + UUID.randomUUID() + "." + extension(originalName);
         try {
             storage.upload(key, file.getContentType(), file.getBytes());
         } catch (IOException exception) {
@@ -65,6 +67,7 @@ public class AnexoService {
         anexo.tipoMime = file.getContentType();
         anexo.tamanho = file.getSize();
         anexo.objectKey = key;
+        anexo.empresa = interessado.empresa;
         anexo.interessado = interessado;
         anexo.enviadoPor = usuarios.find(current.id());
         try {
@@ -98,7 +101,8 @@ public class AnexoService {
     }
 
     private Anexo findAndAuthorize(Long id) {
-        Anexo anexo = anexos.findById(id).orElseThrow(() -> ApiException.notFound("Anexo"));
+        Anexo anexo = anexos.findByIdAndEmpresaId(id, com.edulead.security.TenantContext.empresaId())
+                .orElseThrow(() -> ApiException.notFound("Anexo"));
         interessados.find(anexo.interessado.id);
         return anexo;
     }

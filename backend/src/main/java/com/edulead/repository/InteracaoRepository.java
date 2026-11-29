@@ -6,8 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface InteracaoRepository extends JpaRepository<Interacao, Long> {
 
-    List<Interacao> findByInteressadoIdOrderByDataDesc(Long interessadoId);
+    List<Interacao> findByEmpresaIdAndInteressadoIdOrderByDataDesc(Long empresaId, Long interessadoId);
 
-    boolean existsByInteressadoId(Long interessadoId);
+    boolean existsByEmpresaIdAndInteressadoId(Long empresaId, Long interessadoId);
 }
 

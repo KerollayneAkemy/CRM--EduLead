@@ -16,6 +16,7 @@ O EduLead centraliza o processo de relacionamento com potenciais alunos em uma �
 
 - 🔐 **Autenticação:** login com geração e validação de token JWT.
 - 👤 **Usuários e perfis:** controle de acesso por cargo/perfil.
+- 🏢 **Multiempresa:** cada organização possui usuários, cursos, interessados, tarefas, interações e anexos isolados.
 - 👥 **Gestão de interessados:** cadastro, consulta, edição, exclusão e acompanhamento de potenciais alunos.
 - 🔄 **Funil de matrícula:** alteração e acompanhamento da etapa de cada interessado.
 - 📚 **Gestão de cursos:** cadastro e organização dos cursos.
@@ -108,10 +109,16 @@ Authorization: Bearer <token>
 
 5. O filtro JWT do Spring Security valida o token em todas as rotas protegidas.
 6. As permissões são aplicadas nas rotas e nas regras de negócio: GESTOR administra
-   todos os dados; ATENDENTE acessa somente seus interessados, tarefas e indicadores.
+   todos os dados da própria empresa; ATENDENTE acessa somente seus interessados,
+   tarefas e indicadores da própria empresa.
 
 As senhas são armazenadas com BCrypt e nunca são retornadas pela API. Os cargos legados
 `GESTORA` e `ADMIN` continuam compatíveis como `GESTOR`.
+
+Uma conta configurada por `PLATFORM_ADMIN_EMAIL` recebe uma permissão adicional de
+administração da plataforma. Ela é a única que vê a área **Empresas**, usada para criar
+uma organização e seu gestor inicial. Isso não cria um novo cargo para clientes: dentro
+de cada empresa, os únicos cargos continuam sendo **GESTOR** e **ATENDENTE**.
 
 O backend limita tentativas inválidas de login e chamadas ao assistente de IA. Senhas
 novas ou alteradas exigem pelo menos 8 caracteres e respeitam o limite seguro de 72 bytes
@@ -139,6 +146,7 @@ DB_PASSWORD
 SERVER_PORT
 JWT_SECRET
 CORS_ALLOWED_ORIGIN
+PLATFORM_ADMIN_EMAIL
 ```
 
 Use `backend/.env.example` como referência para as variáveis locais. O perfil `dev`
@@ -149,6 +157,24 @@ existentes descrito na documentação operacional.
 Cloudflare R2 e Gemini são opcionais e ficam desabilitados até suas variáveis de ambiente
 serem configuradas. Veja `backend/.env.example` e
 [`docs/OPERACAO_BACKEND.md`](docs/OPERACAO_BACKEND.md).
+
+### Multiempresa
+
+Cada conta pertence a uma única empresa e o e-mail de acesso é único globalmente. Ao
+criar uma empresa na área administrativa da plataforma, o EduLead cria também o primeiro
+usuário **GESTOR** dela. Cursos, interessados, tarefas, interações, histórico e anexos
+são filtrados no backend pelo `empresa_id` da conta autenticada; o frontend não escolhe
+nem envia esse identificador.
+
+Para liberar a área administrativa, defina `PLATFORM_ADMIN_EMAIL` com o e-mail de uma
+conta já existente que representa a dona da plataforma. Depois de configurar a variável,
+reinicie a aplicação e faça logout/login nessa conta. A migration `V5` deve ser validada
+em uma cópia do banco antes de ser aplicada em produção; consulte
+[`docs/OPERACAO_BACKEND.md`](docs/OPERACAO_BACKEND.md).
+
+Por segurança, somente o e-mail configurado em `PLATFORM_ADMIN_EMAIL` mantém essa
+permissão. Se a variável estiver vazia ou apontar para uma conta inexistente, a área
+**Empresas** fica desabilitada até a configuração ser corrigida.
 
 ## 🚀 Como executar
 

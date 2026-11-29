@@ -5,5 +5,5 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface HistoricoEtapaRepository extends JpaRepository<HistoricoEtapa, Long> {
-    List<HistoricoEtapa> findByInteressadoIdOrderByCriadoEmDesc(Long interessadoId);
+    List<HistoricoEtapa> findByEmpresaIdAndInteressadoIdOrderByCriadoEmDesc(Long empresaId, Long interessadoId);
 }

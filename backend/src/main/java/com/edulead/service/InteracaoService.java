@@ -25,6 +25,7 @@ public class InteracaoService {
         }
 
         item.interessado = interessados.find(item.interessado.id);
+        item.empresa = item.interessado.empresa;
         if (item.tipo == null || item.tipo.isBlank()) {
             item.tipo = "CONTATO";
         }
@@ -33,6 +34,7 @@ public class InteracaoService {
 
     public List<Interacao> history(Long interessadoId) {
         interessados.find(interessadoId);
-        return interacoes.findByInteressadoIdOrderByDataDesc(interessadoId);
+        return interacoes.findByEmpresaIdAndInteressadoIdOrderByDataDesc(
+                com.edulead.security.TenantContext.empresaId(), interessadoId);
     }
 }

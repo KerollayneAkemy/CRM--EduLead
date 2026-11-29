@@ -1,5 +1,6 @@
 package com.edulead.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -29,6 +30,10 @@ public class Anexo {
 
     @Column(nullable = false)
     public LocalDateTime criadoEm = LocalDateTime.now();
+
+    @ManyToOne(optional = false)
+    @JsonIgnore
+    public Empresa empresa;
 
     @ManyToOne(optional = false)
     public Interessado interessado;

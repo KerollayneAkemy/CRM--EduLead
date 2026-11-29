@@ -18,6 +18,7 @@ import Tasks from './pages/Tasks';
 import UserProfile from './pages/UserProfile';
 import Presentation from './pages/Presentation';
 import Assistant from './pages/Assistant';
+import Companies from './pages/Companies';
 
 function App() {
     const [session, setSession] = useState(() =>
@@ -53,6 +54,7 @@ function CRM({ logout, session }) {
     const isManager = ['GESTOR', 'GESTORA', 'ADMIN'].includes(
         session?.usuario?.cargo
     );
+    const isPlatformAdmin = session?.usuario?.administradorPlataforma === true;
     const [page, setPage] = useState('Dashboard');
     const [menuOpen, setMenuOpen] = useState(false);
     const [leads, setLeads] = useState([]);
@@ -120,6 +122,7 @@ function CRM({ logout, session }) {
                 page={page}
                 nav={nav}
                 isManager={isManager}
+                isPlatformAdmin={isPlatformAdmin}
                 isOpen={menuOpen}
                 onClose={() => setMenuOpen(false)}
             />
@@ -162,6 +165,8 @@ function CRM({ logout, session }) {
                         fields={['nome', 'email', 'senha', 'cargo']}
                     />
                 )}
+
+                {isPlatformAdmin && page === 'Empresas' && <Companies notice={notice} />}
 
                 {page === 'Tarefas' && <Tasks {...common} />}
 

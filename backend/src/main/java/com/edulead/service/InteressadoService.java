@@ -20,22 +20,28 @@ public class InteressadoService {
     private final UsuarioService usuarios;
     private final InteracaoRepository interacoes;
     private final TarefaRepository tarefas;
+    private final EmpresaService empresas;
 
-    public InteressadoService(InteressadoRepository interessados, CursoService cursos, UsuarioService usuarios, InteracaoRepository interacoes, TarefaRepository tarefas) {
+    public InteressadoService(InteressadoRepository interessados, CursoService cursos, UsuarioService usuarios,
+            InteracaoRepository interacoes, TarefaRepository tarefas, EmpresaService empresas) {
         this.interessados = interessados;
         this.cursos = cursos;
         this.usuarios = usuarios;
         this.interacoes = interacoes;
         this.tarefas = tarefas;
+        this.empresas = empresas;
     }
 
     public List<Interessado> all() {
         AuthenticatedUser current = CurrentUser.get();
-        return current.isGestor() ? interessados.findAll() : interessados.findByResponsavelId(current.id());
+        Long empresaId = com.edulead.security.TenantContext.empresaId();
+        return current.isGestor()
+                ? interessados.findByEmpresaIdOrderByNomeAsc(empresaId)
+                : interessados.findByEmpresaIdAndResponsavelId(empresaId, current.id());
     }
 
     public Interessado find(Long id) {
-        Interessado interessado = interessados.findById(id)
+        Interessado interessado = interessados.findByIdAndEmpresaId(id, com.edulead.security.TenantContext.empresaId())
                 .orElseThrow(() -> ApiException.notFound("Interessado"));
         ensureAccess(interessado);
         return interessado;
@@ -57,6 +63,7 @@ public class InteressadoService {
         if (!current.isGestor()) {
             incoming.responsavel = usuarios.find(current.id());
         }
+        incoming.empresa = empresas.currentEmpresa();
         resolveRelations(incoming);
         return interessados.save(incoming);
     }
@@ -71,6 +78,7 @@ public class InteressadoService {
         }
         resolveRelations(incoming);
         incoming.id = current.id;
+        incoming.empresa = current.empresa;
         return interessados.save(incoming);
     }
 
@@ -88,7 +96,9 @@ public class InteressadoService {
         requireGestor();
         Interessado interessado = find(id);
         // Preserva histórico de atendimento e evita exclusões acidentais de dados relacionados.
-        if (interacoes.existsByInteressadoId(id) || tarefas.existsByInteressadoId(id)) {
+        Long empresaId = com.edulead.security.TenantContext.empresaId();
+        if (interacoes.existsByEmpresaIdAndInteressadoId(empresaId, id)
+                || tarefas.existsByEmpresaIdAndInteressadoId(empresaId, id)) {
             throw ApiException.badRequest("Não é possível excluir este interessado pois há histórico ou tarefas vinculadas a ele.");
         }
         interessados.delete(interessado);

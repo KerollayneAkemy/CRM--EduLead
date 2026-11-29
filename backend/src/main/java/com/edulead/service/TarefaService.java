@@ -13,24 +13,31 @@ public class TarefaService {
     private final TarefaRepository tarefas;
     private final InteressadoService interessados;
     private final UsuarioService usuarios;
+    private final EmpresaService empresas;
 
-    public TarefaService(TarefaRepository tarefas, InteressadoService interessados, UsuarioService usuarios) {
+    public TarefaService(TarefaRepository tarefas, InteressadoService interessados, UsuarioService usuarios,
+            EmpresaService empresas) {
         this.tarefas = tarefas;
         this.interessados = interessados;
         this.usuarios = usuarios;
+        this.empresas = empresas;
     }
 
     public List<Tarefa> all() {
         AuthenticatedUser current = CurrentUser.get();
-        return current.isGestor() ? tarefas.findAll() : tarefas.findByResponsavelId(current.id());
+        Long empresaId = com.edulead.security.TenantContext.empresaId();
+        return current.isGestor()
+                ? tarefas.findByEmpresaIdOrderByPrazoAsc(empresaId)
+                : tarefas.findByEmpresaIdAndResponsavelIdOrderByPrazoAsc(empresaId, current.id());
     }
 
     public List<Tarefa> forInteressado(Long id) {
         interessados.find(id);
         AuthenticatedUser current = CurrentUser.get();
+        Long empresaId = com.edulead.security.TenantContext.empresaId();
         return current.isGestor()
-                ? tarefas.findByInteressadoIdOrderByPrazoAsc(id)
-                : tarefas.findByInteressadoIdAndResponsavelIdOrderByPrazoAsc(id, current.id());
+                ? tarefas.findByEmpresaIdAndInteressadoIdOrderByPrazoAsc(empresaId, id)
+                : tarefas.findByEmpresaIdAndInteressadoIdAndResponsavelIdOrderByPrazoAsc(empresaId, id, current.id());
     }
 
     public Tarefa create(Tarefa item) {
@@ -39,6 +46,7 @@ public class TarefaService {
         if (!current.isGestor()) {
             item.responsavel = usuarios.find(current.id());
         }
+        item.empresa = empresas.currentEmpresa();
         resolve(item);
         return tarefas.save(item);
     }
@@ -71,7 +79,8 @@ public class TarefaService {
     }
 
     private Tarefa find(Long id) {
-        Tarefa tarefa = tarefas.findById(id).orElseThrow(() -> ApiException.notFound("Tarefa"));
+        Tarefa tarefa = tarefas.findByIdAndEmpresaId(id, com.edulead.security.TenantContext.empresaId())
+                .orElseThrow(() -> ApiException.notFound("Tarefa"));
         AuthenticatedUser current = CurrentUser.get();
         if (!current.isGestor()
                 && (tarefa.responsavel == null || !current.id().equals(tarefa.responsavel.id))) {

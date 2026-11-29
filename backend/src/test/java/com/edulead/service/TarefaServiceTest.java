@@ -1,5 +1,6 @@
 package com.edulead.service;
 
+import com.edulead.model.Empresa;
 import com.edulead.model.PerfilUsuario;
 import com.edulead.model.Tarefa;
 import com.edulead.model.Usuario;
@@ -27,9 +28,10 @@ class TarefaServiceTest {
     @Test
     void attendeeSeesOnlyOwnTasks() {
         TarefaRepository repository = mock(TarefaRepository.class);
-        TarefaService service = new TarefaService(repository, mock(InteressadoService.class), mock(UsuarioService.class));
+        TarefaService service = new TarefaService(repository, mock(InteressadoService.class), mock(UsuarioService.class),
+                mock(EmpresaService.class));
         authenticate(5L);
-        when(repository.findByResponsavelId(5L)).thenReturn(List.of());
+        when(repository.findByEmpresaIdAndResponsavelIdOrderByPrazoAsc(1L, 5L)).thenReturn(List.of());
 
         assertEquals(List.of(), service.all());
     }
@@ -42,18 +44,19 @@ class TarefaServiceTest {
         current.id = 5L;
         when(usuarios.find(5L)).thenReturn(current);
         when(repository.save(any(Tarefa.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        TarefaService service = new TarefaService(repository, mock(InteressadoService.class), usuarios);
+        TarefaService service = new TarefaService(repository, mock(InteressadoService.class), usuarios, companyService());
         authenticate(5L);
         Tarefa tarefa = new Tarefa();
         tarefa.titulo = "Retornar ligação";
 
         assertEquals(5L, service.create(tarefa).responsavel.id);
+        assertEquals(1L, tarefa.empresa.id);
     }
 
     @Test
     void rejectsUnknownTaskStatus() {
         TarefaService service = new TarefaService(mock(TarefaRepository.class), mock(InteressadoService.class),
-                mock(UsuarioService.class));
+                mock(UsuarioService.class), mock(EmpresaService.class));
         Tarefa tarefa = new Tarefa();
         tarefa.titulo = "Retornar ligação";
         tarefa.status = "INDEFINIDO";
@@ -72,10 +75,11 @@ class TarefaServiceTest {
         current.id = 9L;
         current.titulo = "Ligar";
         current.responsavel = responsible;
-        when(repository.findById(9L)).thenReturn(java.util.Optional.of(current));
+        when(repository.findByIdAndEmpresaId(9L, 1L)).thenReturn(java.util.Optional.of(current));
         when(usuarios.find(5L)).thenReturn(responsible);
         when(repository.save(any(Tarefa.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        TarefaService service = new TarefaService(repository, mock(InteressadoService.class), usuarios);
+        TarefaService service = new TarefaService(repository, mock(InteressadoService.class), usuarios,
+                mock(EmpresaService.class));
         Tarefa incoming = new Tarefa();
         incoming.titulo = "Retornar ligação";
         Usuario requestedResponsible = new Usuario();
@@ -96,9 +100,10 @@ class TarefaServiceTest {
         task.id = 9L;
         task.responsavel = new Usuario();
         task.responsavel.id = 5L;
-        when(repository.findById(9L)).thenReturn(java.util.Optional.of(task));
+        when(repository.findByIdAndEmpresaId(9L, 1L)).thenReturn(java.util.Optional.of(task));
         when(repository.save(any(Tarefa.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        TarefaService service = new TarefaService(repository, mock(InteressadoService.class), mock(UsuarioService.class));
+        TarefaService service = new TarefaService(repository, mock(InteressadoService.class), mock(UsuarioService.class),
+                mock(EmpresaService.class));
         authenticate(5L);
 
         assertEquals("CONCLUIDA", service.done(9L).status);
@@ -109,8 +114,9 @@ class TarefaServiceTest {
         TarefaRepository repository = mock(TarefaRepository.class);
         Tarefa task = new Tarefa();
         task.id = 9L;
-        when(repository.findById(9L)).thenReturn(java.util.Optional.of(task));
-        TarefaService service = new TarefaService(repository, mock(InteressadoService.class), mock(UsuarioService.class));
+        when(repository.findByIdAndEmpresaId(9L, 1L)).thenReturn(java.util.Optional.of(task));
+        TarefaService service = new TarefaService(repository, mock(InteressadoService.class), mock(UsuarioService.class),
+                mock(EmpresaService.class));
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(new AuthenticatedUser(1L, PerfilUsuario.GESTOR), null));
 
@@ -122,5 +128,13 @@ class TarefaServiceTest {
     private void authenticate(Long id) {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(new AuthenticatedUser(id, PerfilUsuario.ATENDENTE), null));
+    }
+
+    private EmpresaService companyService() {
+        Empresa company = new Empresa();
+        company.id = 1L;
+        EmpresaService service = mock(EmpresaService.class);
+        when(service.currentEmpresa()).thenReturn(company);
+        return service;
     }
 }

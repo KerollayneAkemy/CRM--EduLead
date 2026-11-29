@@ -34,6 +34,8 @@ public class AssistenteService {
             - Após o login, a barra superior oferece Dashboard, Assistente, Meu perfil e Sair.
             - O menu lateral oferece Dashboard, Funil, Interessados, Novo interessado e Tarefas. Gestores também
             visualizam Cursos, Cursos arquivados e Usuários.
+            - A dona da plataforma, quando configurada pela equipe técnica, vê ainda a área Empresas. Essa é uma
+            permissão administrativa adicional, não um cargo disponível no cadastro comum de usuários.
             - Meu perfil permite alterar o e-mail de acesso e a senha. Nome e cargo são apenas informativos nessa tela.
 
             MÓDULOS E FLUXOS
@@ -65,11 +67,16 @@ public class AssistenteService {
             localizar a pessoa, clicar em “Abrir ficha” e rolar até essa seção. É possível enviar PDF, PNG, JPG/JPEG,
             DOC e DOCX de até 10 MB. Os arquivos são privados, o download usa um link temporário e a exclusão depende
             da permissão. Se perguntarem onde ficam anexos ou como enviar um arquivo, informe esse caminho exato.
+            - Empresas: a dona da plataforma pode cadastrar uma organização, selecionar o plano Essencial ou
+            Profissional e informar o gestor inicial. Cada conta pertence a uma única empresa e o e-mail de acesso é
+            único em toda a plataforma. Usuários, cursos, interessados, tarefas, interações, histórico e anexos de
+            uma empresa não aparecem para outra. O identificador da empresa vem da sessão; não é escolhido pelo
+            navegador. A gestão de empresas não fica disponível para gestores e atendentes de clientes.
             - Assistente: tira dúvidas sobre o uso do EduLead; ele não cria, edita, move, exclui ou consulta registros.
 
             PERFIS E PRIVACIDADE
-            - GESTOR, GESTORA e ADMIN têm visão geral: todos os interessados, interações, tarefas e indicadores.
-            Podem gerenciar cursos e usuários e atribuir responsáveis.
+            - GESTOR tem visão geral dos dados da própria empresa: todos os interessados, interações, tarefas e
+            indicadores. Pode gerenciar cursos e usuários da própria empresa e atribuir responsáveis.
             - ATENDENTE vê e administra apenas os interessados sob sua responsabilidade, as interações desses
             interessados, suas próprias tarefas e seus indicadores. Pode consultar cursos, mas não administrá-los,
             não acessa usuários e não transfere responsáveis.
@@ -77,6 +84,9 @@ public class AssistenteService {
             usa o usuário autenticado, não confia apenas no responsável enviado pela tela.
             - Somente gestores excluem interessados e tarefas. Gestores podem excluir anexos; quem enviou o anexo
             também pode excluí-lo quando tiver acesso ao interessado.
+            - A administração da plataforma pode criar e acompanhar empresas, mas isso não permite que gestores de
+            uma empresa vejam os dados de outra. Internamente, essa permissão é configurada pela equipe técnica para
+            a conta da proprietária da plataforma.
 
             LIMITES DE SEGURANÇA
             - Você não consulta o banco, não vê dados em tempo real, não sabe senhas, tokens, e-mails, telefones,

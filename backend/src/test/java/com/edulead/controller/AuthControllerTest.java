@@ -1,6 +1,7 @@
 package com.edulead.controller;
 
 import com.edulead.model.Usuario;
+import com.edulead.model.Empresa;
 import com.edulead.repository.UsuarioRepository;
 import com.edulead.security.LoginAttemptLimiter;
 import com.edulead.security.JwtService;
@@ -27,6 +28,11 @@ class AuthControllerTest {
         user.senha = "$2a$10$hash";
         user.cargo = "GESTORA";
         user.ativo = true;
+        Empresa empresa = new Empresa();
+        empresa.id = 1L;
+        empresa.nome = "Empresa de teste";
+        empresa.ativo = true;
+        user.empresa = empresa;
         when(usuarios.findByEmail(user.email)).thenReturn(java.util.Optional.of(user));
         when(encoder.matches("senha-segura", user.senha)).thenReturn(true);
         when(jwt.generateToken(4L, "GESTOR")).thenReturn("jwt-de-teste");

@@ -11,18 +11,21 @@ import java.util.List;
 @Service
 public class CursoService {
     private final CursoRepository cursos;
+    private final EmpresaService empresas;
 
-    public CursoService(CursoRepository cursos) {
+    public CursoService(CursoRepository cursos, EmpresaService empresas) {
         this.cursos = cursos;
+        this.empresas = empresas;
     }
 
     public List<Curso> all() {
-        return cursos.findAll();
+        return cursos.findByEmpresaIdOrderByNomeAsc(com.edulead.security.TenantContext.empresaId());
     }
 
     public Curso create(Curso curso) {
         requireGestor();
         validate(curso);
+        curso.empresa = empresas.currentEmpresa();
         return cursos.save(curso);
     }
 
@@ -47,7 +50,8 @@ public class CursoService {
     }
 
     public Curso find(Long id) {
-        return cursos.findById(id).orElseThrow(() -> ApiException.notFound("Curso"));
+        return cursos.findByIdAndEmpresaId(id, com.edulead.security.TenantContext.empresaId())
+                .orElseThrow(() -> ApiException.notFound("Curso"));
     }
 
     private void validate(Curso curso) {

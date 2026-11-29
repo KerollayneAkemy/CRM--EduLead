@@ -2,6 +2,7 @@ package com.edulead.security;
 
 import com.edulead.controller.CursoController;
 import com.edulead.model.Curso;
+import com.edulead.model.Empresa;
 import com.edulead.model.Usuario;
 import com.edulead.repository.UsuarioRepository;
 import com.edulead.service.CursoService;
@@ -96,6 +97,10 @@ class CourseAuthorizationIntegrationTest {
         user.id = id;
         user.cargo = cargo;
         user.ativo = true;
+        Empresa empresa = new Empresa();
+        empresa.id = 1L;
+        empresa.ativo = true;
+        user.empresa = empresa;
         return user;
     }
 }
