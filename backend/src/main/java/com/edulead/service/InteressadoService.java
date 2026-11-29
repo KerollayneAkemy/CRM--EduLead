@@ -1,17 +1,23 @@
 package com.edulead.service;
 
 import com.edulead.exception.ApiException;
-import com.edulead.model.*;
-import com.edulead.repository.InteressadoRepository;
+import com.edulead.model.EtapaFunil;
+import com.edulead.model.Interessado;
 import com.edulead.repository.InteracaoRepository;
+import com.edulead.repository.InteressadoRepository;
 import com.edulead.repository.TarefaRepository;
 import com.edulead.security.AuthenticatedUser;
 import com.edulead.security.CurrentUser;
-import org.springframework.stereotype.Service;
+import com.edulead.security.TenantContext;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import org.springframework.stereotype.Service;
 
+/**
+ * Mantém interessados e suas relações dentro da empresa da sessão, aplicando a
+ * visão restrita do atendente sobre registros sob sua responsabilidade.
+ */
 @Service
 public class InteressadoService {
 
@@ -34,14 +40,14 @@ public class InteressadoService {
 
     public List<Interessado> all() {
         AuthenticatedUser current = CurrentUser.get();
-        Long empresaId = com.edulead.security.TenantContext.empresaId();
+        Long empresaId = TenantContext.empresaId();
         return current.isGestor()
                 ? interessados.findByEmpresaIdOrderByNomeAsc(empresaId)
                 : interessados.findByEmpresaIdAndResponsavelId(empresaId, current.id());
     }
 
     public Interessado find(Long id) {
-        Interessado interessado = interessados.findByIdAndEmpresaId(id, com.edulead.security.TenantContext.empresaId())
+        Interessado interessado = interessados.findByIdAndEmpresaId(id, TenantContext.empresaId())
                 .orElseThrow(() -> ApiException.notFound("Interessado"));
         ensureAccess(interessado);
         return interessado;
@@ -49,7 +55,12 @@ public class InteressadoService {
 
     public List<Interessado> followUps() {
         LocalDate limit = LocalDate.now().plusDays(7);
-        return all().stream().filter(i -> i.proximoContato != null && i.proximoContato.compareTo(limit) <= 0 && !EtapaFunil.MATRICULA_REALIZADA.name().equals(i.etapa) && !EtapaFunil.DESISTIU.name().equals(i.etapa)).sorted(Comparator.comparing(i -> i.proximoContato)).toList();
+        return all().stream()
+                .filter(item -> item.proximoContato != null && item.proximoContato.compareTo(limit) <= 0)
+                .filter(item -> !EtapaFunil.MATRICULA_REALIZADA.name().equals(item.etapa))
+                .filter(item -> !EtapaFunil.DESISTIU.name().equals(item.etapa))
+                .sorted(Comparator.comparing(item -> item.proximoContato))
+                .toList();
     }
 
     public Interessado create(Interessado incoming) {
@@ -96,7 +107,7 @@ public class InteressadoService {
         requireGestor();
         Interessado interessado = find(id);
         // Preserva histórico de atendimento e evita exclusões acidentais de dados relacionados.
-        Long empresaId = com.edulead.security.TenantContext.empresaId();
+        Long empresaId = TenantContext.empresaId();
         if (interacoes.existsByEmpresaIdAndInteressadoId(empresaId, id)
                 || tarefas.existsByEmpresaIdAndInteressadoId(empresaId, id)) {
             throw ApiException.badRequest("Não é possível excluir este interessado pois há histórico ou tarefas vinculadas a ele.");

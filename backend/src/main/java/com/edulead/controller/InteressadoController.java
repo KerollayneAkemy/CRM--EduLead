@@ -1,6 +1,7 @@
 package com.edulead.controller;
 
 import com.edulead.model.Interacao;
+import com.edulead.model.HistoricoEtapa;
 import com.edulead.model.Interessado;
 import com.edulead.model.Tarefa;
 import com.edulead.service.InteressadoService;
@@ -84,7 +85,7 @@ public class InteressadoController {
     }
 
     @GetMapping("/{id}/historico-etapas")
-    public List<com.edulead.model.HistoricoEtapa> stageHistory(@PathVariable Long id) {
+    public List<HistoricoEtapa> stageHistory(@PathVariable Long id) {
         return historicos.allForInteressado(id);
     }
 

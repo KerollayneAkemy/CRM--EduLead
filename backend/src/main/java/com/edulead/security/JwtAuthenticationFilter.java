@@ -20,6 +20,10 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+/**
+ * Autentica requisições por JWT, mas recarrega a conta no banco para que
+ * desativações, troca de cargo e inativação da empresa tenham efeito imediato.
+ */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
@@ -51,7 +55,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Usuario usuario = usuarios.findById(userId)
                     .filter(item -> item.ativo && item.empresa != null && item.empresa.ativo)
                     .orElseThrow();
-            // O perfil vem do banco para refletir imediatamente alterações de cargo ou status.
+            // O token identifica a conta; permissões e vínculo da empresa vêm sempre do banco.
             user = new AuthenticatedUser(userId, PerfilUsuario.from(usuario.cargo), usuario.empresa.id,
                     usuario.administradorPlataforma);
         } catch (Exception exception) {

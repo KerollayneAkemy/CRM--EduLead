@@ -1,8 +1,8 @@
 package com.edulead.security;
 
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.Arrays;
 import java.util.List;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +19,11 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+/**
+ * Define a fronteira de segurança HTTP: API stateless, CORS restritivo e
+ * autorização por função. Novas rotas permanecem bloqueadas até serem liberadas
+ * explicitamente nesta configuração.
+ */
 @Configuration
 public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -63,7 +68,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/interessados/**").hasRole("GESTOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/tarefas/**").hasRole("GESTOR")
                         .requestMatchers("/api/**").authenticated()
-                        // Rotas novas não podem se tornar públicas por acidente.
+                        // Impede que rotas novas se tornem públicas por acidente.
                         .anyRequest().denyAll())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();

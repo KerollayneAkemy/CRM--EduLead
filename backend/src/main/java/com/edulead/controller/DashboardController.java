@@ -6,11 +6,13 @@ import com.edulead.service.TarefaService;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Consolida indicadores apenas com os registros visíveis ao usuário autenticado. */
 @RestController
 @RequestMapping("/api/dashboard")
 public class DashboardController {
@@ -45,7 +47,7 @@ public class DashboardController {
         return items.stream().filter(item -> etapa.equals(item.etapa)).count();
     }
 
-    private Map<String, Long> group(List<Interessado> items, java.util.function.Function<Interessado, String> groupBy) {
+    private Map<String, Long> group(List<Interessado> items, Function<Interessado, String> groupBy) {
         return items.stream().collect(Collectors.groupingBy(groupBy, LinkedHashMap::new, Collectors.counting()));
     }
 

@@ -1,5 +1,6 @@
 package com.edulead.config;
 
+import com.edulead.model.Usuario;
 import com.edulead.repository.UsuarioRepository;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +13,11 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Marca a conta da dona da plataforma por configuração de ambiente, nunca por requisição do cliente. */
+/**
+ * Sincroniza a permissão administrativa da plataforma a partir da variável de
+ * ambiente. A permissão nunca é recebida do navegador nem escolhida no cadastro
+ * comum de usuários.
+ */
 @Component
 public class PlatformAdminBootstrap {
     private static final Logger LOGGER = LoggerFactory.getLogger(PlatformAdminBootstrap.class);
@@ -29,7 +34,7 @@ public class PlatformAdminBootstrap {
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
     public void assignConfiguredAdmin() {
-        List<com.edulead.model.Usuario> changed = new ArrayList<>();
+        List<Usuario> changed = new ArrayList<>();
         if (adminEmail == null || adminEmail.isBlank()) {
             revokeAllPlatformAdmins(changed);
             saveChanges(changed);
@@ -37,7 +42,7 @@ public class PlatformAdminBootstrap {
         }
 
         String normalizedEmail = adminEmail.trim().toLowerCase(Locale.ROOT);
-        com.edulead.model.Usuario configuredAdmin = usuarios.findByEmail(normalizedEmail).orElse(null);
+        Usuario configuredAdmin = usuarios.findByEmail(normalizedEmail).orElse(null);
         if (configuredAdmin == null) {
             revokeAllPlatformAdmins(changed);
             saveChanges(changed);
@@ -45,7 +50,7 @@ public class PlatformAdminBootstrap {
             return;
         }
 
-        for (com.edulead.model.Usuario user : platformAdmins()) {
+        for (Usuario user : platformAdmins()) {
             if (!user.id.equals(configuredAdmin.id)) {
                 user.administradorPlataforma = false;
                 changed.add(user);
@@ -58,21 +63,22 @@ public class PlatformAdminBootstrap {
         saveChanges(changed);
     }
 
-    private void revokeAllPlatformAdmins(List<com.edulead.model.Usuario> changed) {
-        for (com.edulead.model.Usuario user : platformAdmins()) {
+    /** Remove a permissão quando não há uma conta válida configurada no ambiente. */
+    private void revokeAllPlatformAdmins(List<Usuario> changed) {
+        for (Usuario user : platformAdmins()) {
             user.administradorPlataforma = false;
             changed.add(user);
         }
     }
 
-    private void saveChanges(List<com.edulead.model.Usuario> changed) {
+    private void saveChanges(List<Usuario> changed) {
         if (!changed.isEmpty()) {
             usuarios.saveAll(changed);
         }
     }
 
-    private List<com.edulead.model.Usuario> platformAdmins() {
-        List<com.edulead.model.Usuario> admins = usuarios.findByAdministradorPlataformaTrue();
+    private List<Usuario> platformAdmins() {
+        List<Usuario> admins = usuarios.findByAdministradorPlataformaTrue();
         return admins == null ? List.of() : admins;
     }
 }

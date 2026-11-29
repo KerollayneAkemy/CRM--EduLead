@@ -4,10 +4,12 @@ import com.edulead.exception.ApiException;
 import com.edulead.model.Curso;
 import com.edulead.repository.CursoRepository;
 import com.edulead.security.CurrentUser;
+import com.edulead.security.TenantContext;
+import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import java.util.List;
 
+/** Regras de manutenção de cursos sempre limitadas à empresa autenticada. */
 @Service
 public class CursoService {
     private final CursoRepository cursos;
@@ -19,7 +21,7 @@ public class CursoService {
     }
 
     public List<Curso> all() {
-        return cursos.findByEmpresaIdOrderByNomeAsc(com.edulead.security.TenantContext.empresaId());
+        return cursos.findByEmpresaIdOrderByNomeAsc(TenantContext.empresaId());
     }
 
     public Curso create(Curso curso) {
@@ -50,7 +52,7 @@ public class CursoService {
     }
 
     public Curso find(Long id) {
-        return cursos.findByIdAndEmpresaId(id, com.edulead.security.TenantContext.empresaId())
+        return cursos.findByIdAndEmpresaId(id, TenantContext.empresaId())
                 .orElseThrow(() -> ApiException.notFound("Curso"));
     }
 

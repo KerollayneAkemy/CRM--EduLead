@@ -4,10 +4,10 @@ import com.edulead.config.R2Properties;
 import com.edulead.exception.ApiException;
 import com.edulead.model.Anexo;
 import com.edulead.model.Interessado;
-import com.edulead.model.Usuario;
 import com.edulead.repository.AnexoRepository;
 import com.edulead.security.AuthenticatedUser;
 import com.edulead.security.CurrentUser;
+import com.edulead.security.TenantContext;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
@@ -18,6 +18,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+/**
+ * Coordena os metadados persistidos e os objetos privados no R2. Todas as
+ * buscas passam pela empresa da sessão e pela permissão sobre o interessado.
+ */
 @Service
 public class AnexoService {
     private static final Map<String, String> MIME_POR_EXTENSAO = Map.of(
@@ -46,7 +50,7 @@ public class AnexoService {
             return List.of();
         }
         return anexos.findByEmpresaIdAndInteressadoIdOrderByCriadoEmDesc(
-                com.edulead.security.TenantContext.empresaId(), interessadoId);
+                TenantContext.empresaId(), interessadoId);
     }
 
     public Anexo upload(Long interessadoId, MultipartFile file) {
@@ -101,7 +105,7 @@ public class AnexoService {
     }
 
     private Anexo findAndAuthorize(Long id) {
-        Anexo anexo = anexos.findByIdAndEmpresaId(id, com.edulead.security.TenantContext.empresaId())
+        Anexo anexo = anexos.findByIdAndEmpresaId(id, TenantContext.empresaId())
                 .orElseThrow(() -> ApiException.notFound("Anexo"));
         interessados.find(anexo.interessado.id);
         return anexo;

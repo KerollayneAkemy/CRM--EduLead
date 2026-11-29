@@ -47,6 +47,10 @@ public class EmpresaService {
                 .orElseThrow(() -> ApiException.forbidden("A empresa desta conta está inativa"));
     }
 
+    /**
+     * Cria a empresa e seu primeiro gestor em uma única transação para impedir
+     * organizações sem conta administrativa inicial.
+     */
     @Transactional
     public Empresa create(EmpresaCadastroRequest request) {
         requirePlatformAdmin();
@@ -81,6 +85,7 @@ public class EmpresaService {
         return empresa;
     }
 
+    /** Atualiza somente atributos administrativos e impede desativar a própria empresa. */
     public Empresa update(Long id, EmpresaAtualizacaoRequest request) {
         requirePlatformAdmin();
         Empresa empresa = empresas.findById(id).orElseThrow(() -> ApiException.notFound("Empresa"));

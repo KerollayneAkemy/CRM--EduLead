@@ -3,6 +3,7 @@ package com.edulead.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+/** Fábrica de erros HTTP padronizados usados pelas regras de negócio. */
 public final class ApiException {
 
     private ApiException() {

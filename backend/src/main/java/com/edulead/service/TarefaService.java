@@ -5,9 +5,11 @@ import com.edulead.model.Tarefa;
 import com.edulead.repository.TarefaRepository;
 import com.edulead.security.AuthenticatedUser;
 import com.edulead.security.CurrentUser;
-import org.springframework.stereotype.Service;
+import com.edulead.security.TenantContext;
 import java.util.List;
+import org.springframework.stereotype.Service;
 
+/** Regras de tarefas com escopo por empresa e restrição de acesso por responsável. */
 @Service
 public class TarefaService {
     private final TarefaRepository tarefas;
@@ -25,7 +27,7 @@ public class TarefaService {
 
     public List<Tarefa> all() {
         AuthenticatedUser current = CurrentUser.get();
-        Long empresaId = com.edulead.security.TenantContext.empresaId();
+        Long empresaId = TenantContext.empresaId();
         return current.isGestor()
                 ? tarefas.findByEmpresaIdOrderByPrazoAsc(empresaId)
                 : tarefas.findByEmpresaIdAndResponsavelIdOrderByPrazoAsc(empresaId, current.id());
@@ -34,7 +36,7 @@ public class TarefaService {
     public List<Tarefa> forInteressado(Long id) {
         interessados.find(id);
         AuthenticatedUser current = CurrentUser.get();
-        Long empresaId = com.edulead.security.TenantContext.empresaId();
+        Long empresaId = TenantContext.empresaId();
         return current.isGestor()
                 ? tarefas.findByEmpresaIdAndInteressadoIdOrderByPrazoAsc(empresaId, id)
                 : tarefas.findByEmpresaIdAndInteressadoIdAndResponsavelIdOrderByPrazoAsc(empresaId, id, current.id());
@@ -67,6 +69,7 @@ public class TarefaService {
         current.responsavel = incoming.responsavel;
         return tarefas.save(current);
     }
+
     public Tarefa done(Long id) {
         Tarefa item = find(id);
         item.status = "CONCLUIDA";
@@ -79,7 +82,7 @@ public class TarefaService {
     }
 
     private Tarefa find(Long id) {
-        Tarefa tarefa = tarefas.findByIdAndEmpresaId(id, com.edulead.security.TenantContext.empresaId())
+        Tarefa tarefa = tarefas.findByIdAndEmpresaId(id, TenantContext.empresaId())
                 .orElseThrow(() -> ApiException.notFound("Tarefa"));
         AuthenticatedUser current = CurrentUser.get();
         if (!current.isGestor()

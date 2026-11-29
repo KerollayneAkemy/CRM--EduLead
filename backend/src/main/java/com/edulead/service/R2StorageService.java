@@ -7,6 +7,7 @@ import java.time.Duration;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -15,8 +16,11 @@ import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
-import software.amazon.awssdk.core.exception.SdkException;
 
+/**
+ * Encapsula a comunicação S3 compatível com o Cloudflare R2. O serviço gera
+ * somente URLs temporárias de download; chaves e objetos não são expostos pela API.
+ */
 @Service
 public class R2StorageService {
     private final R2Properties properties;

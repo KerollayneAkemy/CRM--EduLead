@@ -17,6 +17,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+/**
+ * Dados de demonstração estritamente opt-in no perfil de desenvolvimento. A
+ * condição evita qualquer inserção automática em produção ou em banco já usado.
+ */
 @Configuration
 @Profile("dev")
 @ConditionalOnProperty(name = "edulead.seed.enabled", havingValue = "true")

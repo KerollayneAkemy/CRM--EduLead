@@ -5,12 +5,14 @@ import com.edulead.model.PerfilUsuario;
 import com.edulead.model.Usuario;
 import com.edulead.repository.UsuarioRepository;
 import com.edulead.security.CurrentUser;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
+import com.edulead.security.TenantContext;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
+/** Mantém usuários no escopo da empresa autenticada e protege credenciais com BCrypt. */
 @Service
 public class UsuarioService {
     private static final int MIN_PASSWORD_LENGTH = 8;
@@ -28,7 +30,7 @@ public class UsuarioService {
 
     public List<Usuario> all() {
         requireGestor();
-        return usuarios.findByEmpresaIdOrderByNomeAsc(com.edulead.security.TenantContext.empresaId());
+        return usuarios.findByEmpresaIdOrderByNomeAsc(TenantContext.empresaId());
     }
 
     public Usuario create(Usuario usuario) {
@@ -104,7 +106,7 @@ public class UsuarioService {
     }
 
     public Usuario find(Long id) {
-        return usuarios.findByIdAndEmpresaId(id, com.edulead.security.TenantContext.empresaId())
+        return usuarios.findByIdAndEmpresaId(id, TenantContext.empresaId())
                 .orElseThrow(() -> ApiException.notFound("Usuário"));
     }
 

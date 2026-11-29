@@ -10,6 +10,7 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+/** Implementação do provedor Gemini mantida atrás de {@link AssistantProvider}. */
 @Service
 public class GeminiAssistantProvider implements AssistantProvider {
     private final AiProperties properties;

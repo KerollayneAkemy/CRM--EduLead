@@ -4,6 +4,10 @@ import com.edulead.exception.ApiException;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 
+/**
+ * Protege a consulta ao assistente: valida a pergunta e bloqueia dados pessoais
+ * antes que qualquer conteúdo seja enviado ao provedor externo.
+ */
 @Service
 public class AssistenteService {
     private static final int MAX_QUESTION_LENGTH = 1000;

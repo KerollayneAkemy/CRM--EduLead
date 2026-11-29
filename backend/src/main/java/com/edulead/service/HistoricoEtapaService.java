@@ -3,9 +3,11 @@ package com.edulead.service;
 import com.edulead.model.HistoricoEtapa;
 import com.edulead.model.Interessado;
 import com.edulead.repository.HistoricoEtapaRepository;
+import com.edulead.security.TenantContext;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
+/** Persiste o histórico das alterações do funil no mesmo escopo da empresa do interessado. */
 @Service
 public class HistoricoEtapaService {
     private final HistoricoEtapaRepository historicos;
@@ -28,6 +30,6 @@ public class HistoricoEtapaService {
     public List<HistoricoEtapa> allForInteressado(Long interessadoId) {
         interessados.find(interessadoId);
         return historicos.findByEmpresaIdAndInteressadoIdOrderByCriadoEmDesc(
-                com.edulead.security.TenantContext.empresaId(), interessadoId);
+                TenantContext.empresaId(), interessadoId);
     }
 }

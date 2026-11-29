@@ -3,9 +3,11 @@ package com.edulead.service;
 import com.edulead.exception.ApiException;
 import com.edulead.model.Interacao;
 import com.edulead.repository.InteracaoRepository;
-import org.springframework.stereotype.Service;
+import com.edulead.security.TenantContext;
 import java.util.List;
+import org.springframework.stereotype.Service;
 
+/** Registra e consulta interações sem permitir acesso a interessados de outra empresa. */
 @Service
 public class InteracaoService {
     private final InteracaoRepository interacoes;
@@ -35,6 +37,6 @@ public class InteracaoService {
     public List<Interacao> history(Long interessadoId) {
         interessados.find(interessadoId);
         return interacoes.findByEmpresaIdAndInteressadoIdOrderByDataDesc(
-                com.edulead.security.TenantContext.empresaId(), interessadoId);
+                TenantContext.empresaId(), interessadoId);
     }
 }

@@ -19,6 +19,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Realiza login sem revelar se a conta existe. Também limita tentativas por
+ * origem/e-mail e migra hashes legados somente após uma autenticação válida.
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
