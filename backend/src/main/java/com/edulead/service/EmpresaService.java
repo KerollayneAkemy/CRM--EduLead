@@ -50,7 +50,10 @@ public class EmpresaService {
     @Transactional
     public Empresa create(EmpresaCadastroRequest request) {
         requirePlatformAdmin();
-        String nome = required(request == null ? null : request.nome(), "Informe o nome da empresa");
+        if (request == null) {
+            throw ApiException.badRequest("Informe os dados da empresa");
+        }
+        String nome = required(request.nome(), "Informe o nome da empresa");
         if (empresas.findByNomeIgnoreCase(nome).isPresent()) {
             throw ApiException.badRequest("Já existe uma empresa com este nome");
         }
