@@ -44,6 +44,19 @@ export default function Profile({ lead, session, close, notice, courses = [], us
     }, [lead.id]);
 
     useEffect(() => {
+        const previousBodyOverflow = document.body.style.overflow;
+        const previousHtmlOverflow = document.documentElement.style.overflow;
+
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+
+        return () => {
+            document.body.style.overflow = previousBodyOverflow;
+            document.documentElement.style.overflow = previousHtmlOverflow;
+        };
+    }, []);
+
+    useEffect(() => {
         setForm(formFromLead(lead));
         setEditing(false);
     }, [lead.id]);
@@ -147,7 +160,7 @@ export default function Profile({ lead, session, close, notice, courses = [], us
     }
 
     return (
-        <div className="modal">
+        <div className="modal lead-profile-modal">
             <section>
                 <button className="close" onClick={close}>
                     ×
