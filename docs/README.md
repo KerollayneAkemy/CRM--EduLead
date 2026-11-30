@@ -4,11 +4,13 @@ Esta pasta reúne os documentos e diagramas do projeto EduLead, um CRM para capt
 
 ## Documentos
 
-- Business Model Canvas e Proposta de Valor
-- Elaboração de Custos
-- Plano de Gerenciamento da Qualidade
-- Plano de Gerenciamento de Recursos Humanos
-- Organograma e Plano de Carreira
+- Business Model Canvas e Proposta de Valor 
+- Elaboração de Custos 
+- Plano de Gerenciamento da Qualidade 
+- Plano de Gerenciamento de Recursos Humanos 
+- Organograma e Plano de Carreira 
+- Matriz Operacional e 5W2H 
+- Matriz de Probabilidade e Impacto 
 
 ## Diagramas
 
